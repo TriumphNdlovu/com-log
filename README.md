@@ -1,47 +1,77 @@
-# 📓 Commit Log
-[Commit_Log_upgrade.webm](https://github.com/user-attachments/assets/8a1a378f-d18a-4a66-bf46-e7e2959c158e)
+# Triumph's Corner (TRIUMPH_OS)
 
-> Just a space for me to document things I learn.
+A personal site that behaves like a little desktop: blogs, music reviews, things on screen, and side quests, each in its own window.
 
-No grand structure, no pressure to be polished — this is where I drop notes, bugs I chased down, concepts that finally clicked, and snippets I don't want to forget. Think of it as a public scratchpad / second brain that happens to live on GitHub.
-
----
-
-## Why this exists
-
-I learn a lot in the day-to-day grind of writing code — debugging something gnarly, reading docs at 11pm, or just going "oh, *that's* how that works." Most of that knowledge usually evaporates a week later. This repo is my attempt to actually keep it.
-
-If it's useful to anyone else stumbling across it, even better.
-
-## What you'll find here
-
-- 🐛 **Bug postmortems** — weird bugs, what caused them, how I fixed them
-- 💡 **TIL (Today I Learned)** — small concepts or tricks worth remembering
-- 🛠️ **Snippets** — reusable bits of code I keep reaching for
-- 📚 **Notes** — longer write-ups on topics I'm digging into
-- 🧪 **Experiments** — half-finished ideas and proof-of-concepts
-
-## Structure
-
-```
-commit-log/
-├── bugs/           # postmortems on bugs I've debugged
-├── til/            # short "today I learned" notes
-├── snippets/        # reusable code snippets
-├── notes/          # longer-form notes on topics
-└── README.md
+```bash
+npm install
+npm run dev      # drafts show up here
+npm run build    # typecheck, build, then prerender posts + rss.xml + sitemap.xml
 ```
 
-*(Adjust this to match however you've actually organized things — happy to update it once the folders are real.)*
+## Writing from the website
 
-## How I use this
+Go to `/write` (or type `write` in the site's terminal) to open **Notepad.exe**. It creates, edits and deletes posts and uploads images by committing to this repo on GitHub; Netlify rebuilds and the change is live in about a minute.
 
-Entries are usually short and informal. The goal isn't to write a tutorial for someone else — it's to write the note *I* would want to find later when I've forgotten how something works.
+It's unlocked per browser with a GitHub **fine-grained token**:
 
-## Topics I'm usually poking around in
+1. GitHub → Settings → Developer settings → [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new) → Generate.
+2. Repository access: only `com-log`. Permissions: **Contents → Read and write**. Nothing else.
+3. Paste it into Notepad.exe. It's stored in that browser only (never in the code). "Lock" removes it.
 
-`Tech in genaral` · `Python` · `Software Engineering` · `Debugging` · `Personal Projects`
+Once unlocked you get a Write icon on the desktop and an "edit" link on every post. Work autosaves locally until you publish; `Ctrl+S` publishes. Uploaded images land in `public/media/`.
 
+Because it commits to `main`, run `git pull` before editing posts locally.
+
+## Writing locally
+
+Drop a markdown file in `src/posts/`. The file name becomes the URL (`/posts/<file-name>`).
+
+```yaml
 ---
+title: "Your title"
+date: 2026-12-14
+description: "One line for the list, link previews and RSS."
+type: blog            # blog | review | media | note
+tags: [music, design]
+draft: true           # optional: only visible in `npm run dev`
+---
+```
 
-⭐ Mostly for me, but feel free to look around.
+`type` decides where the entry lands:
+
+| type     | shows up in                                  |
+| -------- | -------------------------------------------- |
+| `blog`   | Journal (the default)                        |
+| `note`   | Journal, for short thoughts                  |
+| `review` | Listening Room crate + the TV                |
+| `media`  | The TV (films, shows, videos, games, books)  |
+
+Reviews and media entries can also take:
+
+```yaml
+artist: "Who made it"
+work: "Album / film / game name"
+medium: album        # album | ep | single | mixtape | film | show | video | game | book
+year: 2026
+rating: 8.5          # out of 10
+standouts: ["Track one", "Track two"]
+spotify: https://open.spotify.com/album/...    # embedded player
+embed: https://www.youtube.com/watch?v=...     # plays on the TV and in the reader
+cover: /covers/my-cover.jpg                    # optional; put images in public/covers/
+```
+
+No cover? Each entry gets generated art based on its slug.
+
+`src/posts/sample_album_review.md` and `sample_screen_entry.md` are drafts you can copy.
+
+## Making it yours
+
+Everything personal is in [`src/content/site.ts`](src/content/site.ts): bio, links, quick facts, the gopher's lines, the joke files in the Recycle Bin, and **`nowPlaying`**, which feeds the taskbar ticker and the turntable.
+
+## Where things live
+
+- `src/os/Desktop.tsx`: window manager, routing, boot and shutdown screens
+- `src/os/Window.tsx`: draggable, resizable window chrome
+- `src/os/apps/*`: each app (Journal, Reader, Listening Room, TV, About, Terminal, Trash, README)
+- `src/index.css`: the whole look
+- `scripts/build-static.mjs`: prerendered HTML for crawlers, plus RSS and the sitemap

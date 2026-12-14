@@ -8,11 +8,11 @@
  *
  * react-helmet-async writes the real <title> and og: tags only *after* JS
  * executes, which most crawlers and every link-preview bot will not wait for.
- * So every post on this blog is effectively invisible.
+ * So every post on this journal is effectively invisible.
  *
  * This script runs after `vite build` and writes a real HTML file for each
  * route, with the article already rendered into #root and the metadata in
- * <head>. React still boots and takes over — readers get the terminal, bots
+ * <head>. React still boots and takes over — readers get the journal, bots
  * get readable HTML, and nobody has to run a server.
  *
  * Netlify serves a matching static file before it applies the `/* -> /index.html`
@@ -30,9 +30,9 @@ const DIST = join(root, "dist");
 
 const SITE = {
   url: "https://tiny-mooncake-80a739.netlify.app",
-  title: "Commit Log",
+  title: "Triumph's Corner",
   description:
-    "Notes from the grind — bug postmortems, TILs and longer write-ups by Triumph Ndlovu.",
+    "Triumph's corner of the internet: blogs, music reviews, things on screen, and whatever else is stuck in my head.",
   author: "Triumph Ndlovu",
   lang: "en",
 };
@@ -53,6 +53,11 @@ async function loadPosts() {
       const { attributes, body } = frontMatter(raw);
       const words = body.replace(/```[\s\S]*?```/g, "").split(/\s+/).filter(Boolean).length;
       return {
+        draft: attributes.draft === true,
+        type: attributes.type ?? "blog",
+        rating: attributes.rating,
+        work: attributes.work,
+        artist: attributes.artist,
         slug: file.replace(/\.md$/, ""),
         title: attributes.title ?? "Untitled",
         date: toISO(attributes.date),
@@ -60,11 +65,18 @@ async function loadPosts() {
         author: attributes.author ?? SITE.author,
         tags: Array.isArray(attributes.tags) ? attributes.tags : [],
         readingMinutes: Math.max(1, Math.ceil(words / 200)),
-        html: marked.parse(body, { async: false }),
+        html: marked.parse(
+          body.replace(
+            /^\s*#\s+([^\r\n]+)\r?\n+/,
+            (heading, title) => title.trim() === attributes.title ? "" : heading,
+          ),
+          { async: false },
+        ),
       };
     })
   );
-  return posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+  // Drafts are for `npm run dev` only.
+  return posts.filter((p) => !p.draft).sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
 /** Injects head tags and prerendered body into the Vite-built index.html. */
@@ -118,27 +130,30 @@ const articleJsonLd = (post) =>
  * still get something legible.
  */
 const articleBody = (post) => `
-      <article style="max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:ui-monospace,monospace;color:#9affc2;background:#050505;line-height:1.7">
-        <a href="/" style="color:#55dd99;text-decoration:none;font-size:.85rem">&larr; back to the terminal</a>
-        <h1 style="color:#00ff90;margin:1.5rem 0 .5rem;font-size:1.9rem">${esc(post.title)}</h1>
+      <article style="max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:Georgia,serif;color:#23221e;background:#fbf8f0;line-height:1.7">
+        <a href="/" style="color:#121210;font:.85rem monospace">&larr; back to Triumph's Corner</a>
+        <h1 style="color:#121210;margin:1.5rem 0 .5rem;font-size:2.2rem;font-family:'Arial Black',sans-serif">${esc(post.title)}</h1>
+        ${post.work ? `<p style="font:1rem monospace;margin:0 0 .5rem">${esc(post.work)}${post.artist ? ` / ${esc(post.artist)}` : ""}${post.rating !== undefined ? ` &middot; ${esc(post.rating)}/10` : ""}</p>` : ""}
         ${post.description ? `<p style="font-style:italic;opacity:.8;margin:0 0 .75rem">${esc(post.description)}</p>` : ""}
-        <p style="color:#55dd99;font-size:.8rem;margin:0 0 2rem">
+        <p style="color:#6e6a5e;font:.8rem monospace;margin:0 0 2rem">
           <time datetime="${post.date}">${post.date.slice(0, 10)}</time> &middot; ${esc(post.author)} &middot; ${post.readingMinutes} min read
         </p>
         ${post.html}
       </article>`;
 
 const archiveBody = (posts) => `
-      <main style="max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:ui-monospace,monospace;color:#9affc2;background:#050505;line-height:1.7">
-        <h1 style="color:#00ff90">${esc(SITE.title)} — archive</h1>
-        <p style="color:#55dd99;font-size:.9rem">Every post, plain and scriptless. The <a href="/" style="color:#00ff90">terminal</a> is the fun way in.</p>
+      <main style="max-width:66rem;margin:0 auto;padding:2.5rem 1.25rem;font-family:Arial,sans-serif;color:#f1ecdf;background:#121210;line-height:1.7">
+        <p style="color:#d7f45b;font: .75rem monospace;letter-spacing:.12em">TRIUMPH_OS &middot; BLOGS, REVIEWS &amp; EVERYTHING ELSE</p>
+        <h1 style="font-size:clamp(2.5rem,7vw,5rem);line-height:1;letter-spacing:-.06em">${esc(SITE.title)}<span style="color:#d7f45b">.</span></h1>
+        <p style="color:#d3cbb4;font-size:1rem">${esc(SITE.description)}</p>
+        <p><a href="/about" style="color:#d7f45b">A little about me ↗</a></p>
         <ul style="list-style:none;padding:0">
           ${posts
             .map(
-              (p) => `<li style="margin:1.25rem 0">
-            <a href="/posts/${p.slug}" style="color:#00ff90;font-size:1.05rem;text-decoration:none">${esc(p.title)}</a>
-            <div style="color:#55dd99;font-size:.8rem">${p.date.slice(0, 10)} &middot; ${p.readingMinutes} min read</div>
-            ${p.description ? `<div style="opacity:.8;font-size:.9rem">${esc(p.description)}</div>` : ""}
+              (p) => `<li style="margin:1rem 0;padding:1.25rem;border:2px solid #f1ecdf">
+            <a href="/posts/${p.slug}" style="color:#f1ecdf;font-size:1.25rem;text-decoration:none;font-weight:700">${esc(p.title)}</a>
+            <div style="color:#a19d90;font:.75rem monospace;margin:.4rem 0">${esc(p.type).toUpperCase()} &middot; ${p.date.slice(0, 10)} &middot; ${p.readingMinutes} min read</div>
+            ${p.description ? `<div style="color:#d3cbb4;font-size:.9rem">${esc(p.description)}</div>` : ""}
           </li>`
             )
             .join("\n")}
@@ -175,7 +190,8 @@ const sitemap = (posts) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${SITE.url}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>${SITE.url}/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>${SITE.url}/archive</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>${SITE.url}/journal</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>${SITE.url}/listening</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 ${posts
   .map(
     (p) =>
@@ -201,7 +217,7 @@ async function main() {
       render(template, {
         head:
           pageHead({
-            title: `${post.title} — ${SITE.title}`,
+            title: `${post.title} | ${SITE.title}`,
             description: post.description || SITE.description,
             url: `${SITE.url}/posts/${post.slug}`,
             type: "article",
@@ -216,12 +232,12 @@ async function main() {
   }
 
   await emit(
-    "archive/index.html",
+    "journal/index.html",
     render(template, {
       head: pageHead({
-        title: `Archive — ${SITE.title}`,
+        title: `Journal | ${SITE.title}`,
         description: SITE.description,
-        url: `${SITE.url}/archive`,
+        url: `${SITE.url}/journal`,
       }),
       body: archiveBody(posts),
     })
@@ -230,7 +246,7 @@ async function main() {
   await emit(
     "index.html",
     render(template, {
-      head: pageHead({ title: `${SITE.title} — notes from the grind`, description: SITE.description, url: `${SITE.url}/` }),
+      head: pageHead({ title: `${SITE.title}: blogs, reviews & everything else`, description: SITE.description, url: `${SITE.url}/` }),
       body: archiveBody(posts),
     })
   );
@@ -243,7 +259,7 @@ async function main() {
   );
 
   console.log(
-    `static: ${posts.length} post pages + archive + rss.xml + sitemap.xml + robots.txt`
+    `static: ${posts.length} post pages + journal + rss.xml + sitemap.xml + robots.txt`
   );
 }
 
