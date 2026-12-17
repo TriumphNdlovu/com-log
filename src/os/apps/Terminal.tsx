@@ -59,7 +59,11 @@ export default function Terminal({ onOpen, onOpenPost, onClose, onWallpaper, onS
   const input = useRef<HTMLInputElement>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [lines]);
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and an
+  // effect that returns anything but a function crashes React on cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [lines]);
 
   const run = (raw: string): Omit<Line, "id" | "input"> | null => {
     const [cmd = "", ...args] = raw.trim().split(/\s+/);
