@@ -113,13 +113,13 @@ export default function Terminal({ onOpen, onOpenPost, onClose, onWallpaper, onS
         return { out: `${me.name}\n${me.role}, ${me.based}\n\n${me.bio[0]}` };
       case "neofetch":
         return {
-          out: `   ✳✳✳✳✳      ${me.handle}@triumph-os
-  ✳✳   ✳✳     -------------------
-  ✳✳   ✳✳     OS      TRIUMPH_OS 26.12
-   ✳✳✳✳✳      Shell   tsh (totally a shell)
-     ✳        Entries ${posts.length}
-     ✳        Tags    ${allTags.length}
-   ✳✳✳✳✳      Uptime  since the first coffee
+          out: `  #########   ${me.handle}@triumph-os
+  #########   -------------------
+     ###      OS      TRIUMPH_OS 26.12
+     ###      Shell   tsh (totally a shell)
+     ###      Entries ${posts.length}
+     ###      Tags    ${allTags.length}
+     ###      Uptime  since the first coffee
               Fuel    ${me.facts[0]?.[1] ?? "coffee"}`,
         };
       case "wall":

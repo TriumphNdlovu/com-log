@@ -253,7 +253,7 @@ export default function Desktop() {
           <span>CORNER</span>
         </div>
         <p className="wall-sub" aria-hidden="true">
-          ✳ blogs · reviews · screens · side quests ✳
+          ◆ blogs · reviews · screens · side quests ◆
         </p>
 
         <nav className="icons" aria-label="Desktop">

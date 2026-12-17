@@ -54,7 +54,7 @@ export default function Taskbar({ windows, onToggle, apps, onOpen, wallpaper, on
 
   const ticker = nowPlaying.track
     ? `♪ now playing: ${nowPlaying.track}${nowPlaying.artist ? ` by ${nowPlaying.artist}` : ""}`
-    : `✳ latest: ${posts[0]?.title ?? "nothing yet"}`;
+    : `◆ latest: ${posts[0]?.title ?? "nothing yet"}`;
 
   const launch = (id: AppId) => {
     setMenuOpen(false);
@@ -74,7 +74,7 @@ export default function Taskbar({ windows, onToggle, apps, onOpen, wallpaper, on
             setMenuOpen((o) => !o);
           }}
         >
-          <span className="start-star" aria-hidden="true">✳</span> Start
+          <span className="start-star" aria-hidden="true">◆</span> Start
         </button>
         {menuOpen && (
           <div className="start-menu" role="menu">

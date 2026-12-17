@@ -991,7 +991,7 @@ button {
   font-size: 1.35rem;
 }
 .prose h2::before {
-  content: "✳ ";
+  content: "◆ ";
   color: var(--hot);
 }
 .prose h3 { font-size: 1.1rem; }
@@ -1042,7 +1042,7 @@ button {
   text-align: center;
 }
 .prose hr::after {
-  content: "✳ ✳ ✳";
+  content: "◆ ◆ ◆";
   color: var(--mute);
   letter-spacing: 0.5em;
 }
@@ -2297,7 +2297,7 @@ button {
   transition: transform 0.4s;
 }
 .start:hover .start-star {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
 }
 .start-menu {
   position: absolute;
