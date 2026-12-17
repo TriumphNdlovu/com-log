@@ -4,7 +4,14 @@
  */
 const KEY = "tos:sound";
 let ctx: AudioContext | null = null;
-let enabled = typeof localStorage !== "undefined" && localStorage.getItem(KEY) === "on";
+let enabled = (() => {
+  try {
+    // Accessing localStorage throws when storage is blocked; don't take the app down with it.
+    return localStorage.getItem(KEY) === "on";
+  } catch {
+    return false;
+  }
+})();
 
 export const soundEnabled = () => enabled;
 export const setSoundEnabled = (on: boolean) => {

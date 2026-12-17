@@ -156,19 +156,30 @@ function Editor({ editRequest }: EditorProps) {
   const busy = status.kind === "busy";
 
   // Autosave everything typed, so a closed tab doesn't lose a post.
+  const pending = useRef<Saved | null>(null);
+  const flush = () => {
+    if (!pending.current) return;
+    try {
+      localStorage.setItem(AUTOSAVE, JSON.stringify(pending.current));
+    } catch {
+      /* storage full */
+    }
+    pending.current = null;
+  };
   useEffect(() => {
-    if (!dirty) return;
-    const t = setTimeout(() => {
-      try {
-        localStorage.setItem(AUTOSAVE, JSON.stringify({ form, sha, originalSlug } satisfies Saved));
-      } catch {
-        /* storage full */
-      }
-    }, 400);
+    if (!dirty) {
+      pending.current = null;
+      return;
+    }
+    pending.current = { form, sha, originalSlug };
+    const t = setTimeout(flush, 400);
     return () => clearTimeout(t);
   }, [form, sha, originalSlug, dirty]);
+  // Closing the window before the debounce fires would otherwise drop the last edits.
+  useEffect(() => flush, []);
 
   const clearAutosave = () => {
+    pending.current = null;
     try {
       localStorage.removeItem(AUTOSAVE);
     } catch {

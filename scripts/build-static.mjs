@@ -63,12 +63,19 @@ async function loadPosts() {
         date: toISO(attributes.date),
         description: attributes.description ?? "",
         author: attributes.author ?? SITE.author,
-        tags: Array.isArray(attributes.tags) ? attributes.tags : [],
+        // Same rules as the app: a list or a comma-separated string, lowercased, de-duplicated.
+        tags: [
+          ...new Set(
+            (Array.isArray(attributes.tags) ? attributes.tags : String(attributes.tags ?? "").split(","))
+              .map((t) => String(t).trim().toLowerCase())
+              .filter(Boolean)
+          ),
+        ],
         readingMinutes: Math.max(1, Math.ceil(words / 200)),
         html: marked.parse(
           body.replace(
             /^\s*#\s+([^\r\n]+)\r?\n+/,
-            (heading, title) => title.trim() === attributes.title ? "" : heading,
+            (heading, title) => (title.replace(/\*/g, "").trim() === attributes.title ? "" : heading),
           ),
           { async: false },
         ),
@@ -243,6 +250,22 @@ async function main() {
     })
   );
 
+  // Routes listed in the sitemap need their own canonical URL; otherwise the
+  // SPA fallback serves them the homepage's head, canonical and all.
+  for (const [route, name] of [
+    ["about", "About"],
+    ["listening", "Listening Room"],
+    ["tv", "Triumph TV"],
+  ]) {
+    await emit(
+      `${route}/index.html`,
+      render(template, {
+        head: pageHead({ title: `${name} | ${SITE.title}`, description: SITE.description, url: `${SITE.url}/${route}` }),
+        body: archiveBody(posts),
+      })
+    );
+  }
+
   await emit(
     "index.html",
     render(template, {
@@ -259,7 +282,7 @@ async function main() {
   );
 
   console.log(
-    `static: ${posts.length} post pages + journal + rss.xml + sitemap.xml + robots.txt`
+    `static: ${posts.length} post pages + journal, about, listening, tv + rss.xml + sitemap.xml + robots.txt`
   );
 }
 

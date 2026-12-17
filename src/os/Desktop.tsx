@@ -181,10 +181,15 @@ export default function Desktop() {
     else focus(id);
   };
 
-  // Esc closes whatever is in front.
+  // Esc closes whatever is in front, but not while typing in a form field:
+  // that would slam Notepad shut mid-sentence. The terminal keeps Esc-to-close.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && top && booted && !shutDown) close(top.id);
+      if (e.key !== "Escape" || !top || !booted || shutDown) return;
+      const t = e.target as HTMLElement | null;
+      const typing = t?.closest("textarea, select, [contenteditable]") || (t?.tagName === "INPUT" && t.id !== "term-in");
+      if (typing) return;
+      close(top.id);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

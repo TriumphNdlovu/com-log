@@ -135,7 +135,8 @@ export const allPosts: Post[] = Object.entries(postFiles)
     };
   })
   .filter((p) => import.meta.env.DEV || !p.draft)
-  .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  // Undated entries sink to the bottom instead of making the sort unstable (NaN).
+  .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
 
 const toMeta = (post: Post): PostMeta => {
   const meta: Partial<Post> = { ...post };
@@ -185,7 +186,10 @@ export const adjacentPosts = (slug: string) => {
 export const formatDate = (value: string, style: "short" | "long" = "short") => {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "Undated";
+  // "2025-08-14" parses as UTC midnight; format in UTC too, or visitors west
+  // of Greenwich see the day before.
   return d.toLocaleDateString("en-GB", {
+    timeZone: "UTC",
     day: "numeric",
     month: style === "long" ? "long" : "short",
     year: "numeric",

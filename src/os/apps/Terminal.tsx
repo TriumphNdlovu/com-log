@@ -75,7 +75,7 @@ export default function Terminal({ onOpen, onOpenPost, onClose, onWallpaper, onS
         return { out: HELP };
       case "ls":
       case "dir":
-        return { out: list(rest ? posts.filter((p) => p.type === rest.replace(/s$/, "")) : posts) };
+        return { out: list(rest ? posts.filter((p) => p.type === rest.toLowerCase().replace(/s$/, "")) : posts) };
       case "open":
       case "cat": {
         if (!rest) return { out: "usage: open <slug|app>", err: true };

@@ -59,13 +59,15 @@ export default function Window({
     if (mode === "move" && (e.target as HTMLElement).closest("button")) return;
     e.preventDefault();
     onFocus();
-    const start = { px: e.clientX, py: e.clientY, ...rect };
+    const px = e.clientX;
+    const py = e.clientY;
+    const start = { ...rect };
     const target = e.currentTarget as HTMLElement;
     target.setPointerCapture(e.pointerId);
 
     const move = (ev: PointerEvent) => {
-      const dx = ev.clientX - start.px;
-      const dy = ev.clientY - start.py;
+      const dx = ev.clientX - px;
+      const dy = ev.clientY - py;
       const vw = window.innerWidth;
       const vh = window.innerHeight - TASKBAR;
       if (mode === "move") {
